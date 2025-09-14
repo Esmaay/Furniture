@@ -17,11 +17,13 @@ import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+@Getter
 public class Furniture {
-    @Getter private final ItemStack itemStack;
-    @Getter private final String identifier;
-    @Getter private final FurnitureSize furnitureSize;
-    @Getter private final Boolean transparent;
+    private final ItemStack itemStack;
+    private final String identifier;
+    private final FurnitureSize furnitureSize;
+    private final Boolean transparent;
+    private final double scale;
 
     @SneakyThrows
     public Furniture(ItemStack itemStack) {
@@ -30,6 +32,9 @@ public class Furniture {
         this.identifier = PersistentData.getString(itemStack, "furniture_identifier");
         this.furnitureSize = FurnitureSize.valueOf(PersistentData.getString(itemStack, "furniture_size"));
         this.transparent = PersistentData.getBoolean(itemStack, "furniture_transparent");
+
+        Double scale = PersistentData.getDouble(itemStack, "furniture_scale");
+        this.scale = scale != null ? scale : 0.5D;
     }
 
     public void placeBlock(Location location) {
@@ -43,7 +48,7 @@ public class Furniture {
         itemDisplay.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
         itemDisplay.setViewRange(0.595F);
         itemDisplay.setRotation(location.getYaw(), location.getPitch());
-        itemDisplay.setTransformationMatrix(new Matrix4f().scale(0.5F));
+        itemDisplay.setTransformationMatrix(new Matrix4f().scale((float) scale));
 
         if (!transparent) {
             blockLocation.getBlock().setType(Material.BARRIER);
@@ -56,5 +61,6 @@ public class Furniture {
         persistentDataContainer.set(new NamespacedKey("furniture", "blocklocation"), PersistentDataType.STRING, LocationUtils.toString(blockLocation));
         persistentDataContainer.set(new NamespacedKey("furniture", "size"), PersistentDataType.STRING, this.getFurnitureSize().name());
         persistentDataContainer.set(new NamespacedKey("furniture", "transparent"), PersistentDataType.STRING, transparent.toString());
+        persistentDataContainer.set(new NamespacedKey("furniture", "scale"), PersistentDataType.DOUBLE, scale);
     }
 }
